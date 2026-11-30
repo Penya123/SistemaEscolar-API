@@ -1,9 +1,5 @@
 package main
 
-// API mínima para SistemaAsistenciaEscolar: CRUD genérico sobre cada tabla.
-// Sin login ni validaciones propias: las reglas (UNIQUE, FK, CHECK, ENUM) las aplica MySQL
-// y la API solo devuelve el error de la base de datos.
-
 import (
 	"database/sql"
 	"encoding/json"
