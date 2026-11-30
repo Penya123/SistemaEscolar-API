@@ -77,7 +77,7 @@ func main() {
 
 	addr := ":" + env("PORT", "8080")
 	log.Printf("API en http://localhost%s/api/{tabla}", addr)
-	log.Fatal(http.ListenAndServe(addr, mux))
+	log.Fatal(http.ListenAndServe(addr, cors(mux)))
 }
 
 // ---------- handlers ----------
@@ -314,4 +314,18 @@ func fail(w http.ResponseWriter, err error) {
 	}
 	log.Printf("error: %v", err)
 	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "error interno"})
+}
+
+func cors(next http.Handler) http.Handler {
+	origin := env("CORS_ORIGIN", "*")
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", origin)
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == http.MethodOptions { // preflight: responder y no pasar a las rutas
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
