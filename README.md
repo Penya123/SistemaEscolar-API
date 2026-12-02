@@ -1,1 +1,0 @@
-# SistemaEscolar-API
